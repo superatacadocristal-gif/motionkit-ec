@@ -14,7 +14,9 @@ var emLibraryCount=0;
 var emLibrary=ui.add('listbox',undefined,[],{name:'em_library'});
 var emShift=ui.add('edittext',undefined,'0,1',{name:'em_shift'});
 var emSeriesUnit=ui.add('dropdownlist',undefined,['Por letras','Por palavras'],{name:'em_series_unit'});emSeriesUnit.selection=0;
-var emSeriesPreset=ui.add('dropdownlist',undefined,['Esmaecer','Subir','Máquina de escrever'],{name:'em_series_preset'});emSeriesPreset.selection=0;
+var emSeriesLabels=[];
+for(var emS=0;emS<emTypeStyles.length;emS++)emSeriesLabels.push(emPresetName(emCatalog[emTypeFirst+emS]));
+var emSeriesPreset=ui.add('dropdownlist',undefined,emSeriesLabels,{name:'em_series_preset'});emSeriesPreset.selection=0;
 var emSeriesMode=ui.add('dropdownlist',undefined,['Entrada','Saída','Ambos'],{name:'em_series_mode'});emSeriesMode.selection=0;
 var emSpecialDuration=ui.add('edittext',undefined,'1',{name:'em_special_duration'});
 var emTransitionKind=ui.add('dropdownlist',undefined,['Cortina','Flash branco','Escurecer'],{name:'em_transition_kind'});emTransitionKind.selection=0;
@@ -25,12 +27,12 @@ var emTransitionColor=ui.add('edittext',undefined,'FF6614',{name:'em_transition_
 var emExtraFields=[emEditDuration,emTitle,emSubtitle,emTemplateDuration,emTemplateColor,emTemplate,emLibrary,emShift,emSeriesUnit,emSeriesPreset,emSeriesMode,emSpecialDuration,emTransitionKind,emTransitionDir,emTransitionAt,emTransitionColor];
 function emPresetKey(p){return p.category+'/'+p.name;}
 var emFillOriginal=fillList;
-fillList=function(st){emFillOriginal(st);if(emFavoriteOnly){var list=[];for(var i=0;i<st.visible.length;i++)if(emFavorites.indexOf(emPresetKey(mkPresets[st.visible[i]]))>=0)list.push(st.visible[i]);st.visible=list;st.selected=0;st.offset=0;}};
+fillList=function(st){emFillOriginal(st);if(emFavoriteOnly){var list=[];for(var i=0;i<st.visible.length;i++)if(emFavorites.indexOf(emPresetKey(emCatalog[st.visible[i]]))>=0)list.push(st.visible[i]);st.visible=list;st.selected=0;st.offset=0;}};
 function emToggleFavorite(){var p=chosen(current());if(!p){say('Escolha uma animação.');return;}var key=emPresetKey(p),i=emFavorites.indexOf(key);if(i>=0)emFavorites.splice(i,1);else emFavorites.push(key);emPersist('favorites',emFavorites);if(emFavoriteOnly){fillList(current());previewUntil=0;}say(i<0?'Adicionado aos favoritos.':'Removido dos favoritos.');}
 function emSaveRecipe(){var st=current(),p=chosen(st);if(!p){say('Escolha uma animação.');return;}var name=prompt('Nome do seu preset',emPresetName(p));if(name===null||!String(name).replace(/\s/g,''))return;if(emSaved.length>=100){say('Limite de 100 presets pessoais.');return;}emSaved.push({name:String(name).slice(0,60),preset:emPresetKey(p),text:textMode,section:st.section,duration:duration.text,strength:strength.text,direction:st.directionIndex});emPersist('recipes',emSaved);say('Preset salvo na sua biblioteca.');}
 function emRefreshLibrary(){emLibrary.removeAll();var list=emLibraryMode?emMediaList():emSaved;for(var i=0;i<list.length;i++)emLibrary.add('item',list[i].name||list[i].path);emLibraryCount=list.length;emLibrary.visible=emPage===3&&emLibraryCount>0;if(list.length)emLibrary.selection=0;dirty=true;}
-function emUseLibrary(){var i=emLibrary.selection?emLibrary.selection.index:-1;if(i<0){say('Selecione um item da biblioteca.');return;}if(emLibraryMode){emMediaImport(i);return;}var recipe=emSaved[i];emFavoriteOnly=false;search.text='';emNavigate(0);animateMode(recipe.text?1:0);setSection(current(),recipe.section);duration.text=recipe.duration;strength.text=recipe.strength;current().directionIndex=recipe.direction;var st=current();for(var j=0;j<st.visible.length;j++)if(emPresetKey(mkPresets[st.visible[j]])===recipe.preset){st.selected=j;st.offset=Math.floor(j/6)*6;break;}layout();say('Preset carregado. Selecione a camada e aplique.');}
-function emNavigate(page,tool){emPage=page;emTool=tool||0;projectMode=emPage===4&&emTool===4;tab=emPage===0?0:emPage===4&&emTool>0&&emTool<5?(emTool===4?3:emTool):-1;previewUntil=0;if(page===3)emRefreshLibrary();layout();emToastUntil=0;selectionStamp=0;lastSelection='';if(page===0||page===1||page===4)selection();if(page===2){message=app.project.activeItem instanceof CompItem?"Edite os campos e crie seu elemento.":"Abra uma composição para criar.";messageKind="hint";}if(page===3){message="Seus presets e arquivos de mídia.";messageKind="hint";}dirty=true;}
+function emUseLibrary(){var i=emLibrary.selection?emLibrary.selection.index:-1;if(i<0){say('Selecione um item da biblioteca.');return;}if(emLibraryMode){emMediaImport(i);return;}var recipe=emSaved[i];emFavoriteOnly=false;search.text='';emNavigate(0);animateMode(recipe.text?1:0);setSection(current(),recipe.section);duration.text=recipe.duration;strength.text=recipe.strength;current().directionIndex=recipe.direction;var st=current();for(var j=0;j<st.visible.length;j++)if(emPresetKey(emCatalog[st.visible[j]])===recipe.preset){st.selected=j;st.offset=Math.floor(j/6)*6;break;}layout();say('Preset carregado. Selecione a camada e aplique.');}
+function emNavigate(page,tool){emDemo=null;emPage=page;emTool=tool||0;projectMode=emPage===4&&emTool===4;tab=emPage===0?0:emPage===4&&emTool>0&&emTool<5?(emTool===4?3:emTool):-1;previewUntil=0;if(page===3)emRefreshLibrary();layout();emToastUntil=0;selectionStamp=0;lastSelection='';if(page===0||page===1||page===4)selection();if(page===2){message=app.project.activeItem instanceof CompItem?"Edite os campos e crie seu elemento.":"Abra uma composição para criar.";messageKind="hint";}if(page===3){message="Seus presets e arquivos de mídia.";messageKind="hint";}dirty=true;}
 var emOldLayout=layout;
 layout=function(){emOldLayout();var w=canvas.size.width;
   for(var i=0;i<emExtraFields.length;i++)emExtraFields[i].visible=false;
@@ -47,12 +49,28 @@ layout=function(){emOldLayout();var w=canvas.size.width;
 function emDrawEdit(g,w){
   label(g,'Ajuste sem reaplicar',16,66,17,palette.text,true);
   var co=app.project.activeItem,rec=null,count=0;try{if(co instanceof CompItem){count=co.selectedLayers.length;if(count){var all=emRecords(co.selectedLayers[0]);rec=all.length?all[all.length-1]:null;}}}catch(e){}
+  var seq=count?emSequenceGroup(co.selectedLayers[0]):null,sequence=null;
+  for(var n=seq?seq.numProperties:0;n>0;n--){
+    var nm=seq.property(n).name;if(nm.indexOf(emSequencePrefix)!==0)continue;
+    sequence=emTypeFind(nm.slice(emSequencePrefix.length).split(':')[2]);if(sequence)break;
+  }
+  var sequenceOnly=!!sequence&&!rec;
+  if(emEditDuration.visible===sequenceOnly)emEditDuration.visible=!sequenceOnly;
+  if(sequenceOnly){
+    box(g,16,119,w-32,72,10,palette.card,palette.edge);
+    var seqName=emSeriesLabels[emTypeStyles.indexOf(sequence)];
+    label(g,seqName+' · Texto em série',28,134,13,palette.text,true,w-56);
+    label(g,'Ajuste as chaves do seletor na timeline.',28,160,11,palette.muted,false,w-56);
+    button(g,'series_open','Abrir Texto em série','text',16,290,w-32,36,function(){emSeriesPreset.selection=emTypeStyles.indexOf(sequence);emSeriesUnit.selection=sequence.unit==='words'?1:0;emNavigate(4,6);},false,true);
+    button(g,'series_remove','Remover sequências','reset',16,340,w-32,34,emRemoveTextSequences);return;
+  }
   box(g,16,119,w-32,72,10,palette.card,palette.edge);label(g,rec?emDisplayName(rec.name):'Selecione a camada animada',28,134,12,palette.text,true,w-56);label(g,rec?count+(count===1?' camada':' camadas')+' · última aplicação':'Aplique um preset na aba Animar.',28,160,11,palette.muted,false,w-56);
   label(g,'Nova duração (segundos)',16,216,12,palette.muted);
   button(g,'retime','Atualizar duração','curve',16,290,w-32,34,function(){emEditApplication('duration',emEditDuration.text);},false,true);
   button(g,'to_cursor','Mover início para a agulha','arrow',16,334,w-32,34,function(){emEditApplication('cursor');});
   button(g,'remove_animation','Remover última animação','reset',16,378,w-32,34,function(){emEditApplication('remove');});
-  label(g,'Suas edições manuais ficam protegidas.',16,436,11,palette.muted,false,w-32);
+  if(sequence)button(g,'series_open','Abrir Texto em série','text',16,423,w-32,30,function(){emNavigate(4,6);});
+  else label(g,'Suas edições manuais ficam protegidas.',16,436,11,palette.muted,false,w-32);
 }
 function emDrawCreate(g,w){
   label(g,'Elementos editáveis',16,66,17,palette.text,true);
@@ -144,7 +162,7 @@ function emDrawSpecial(g,w){
  label(g,series?'Movimento':'Direção da cortina',16,186,11,palette.muted);
  label(g,series?'Quando animar':'Posição',16,238,11,palette.muted);
  label(g,'Duração (s)',16,290,11,palette.muted);if(!series)label(g,'Cor da cortina',w/2+4,290,11,palette.muted);
- if(series){button(g,'series_apply','Aplicar sequência','text',16,366,w-32,38,function(){emTextSequence({unit:emSeriesUnit.selection.index?'words':'characters',preset:['fade','rise','typewriter'][emSeriesPreset.selection.index],mode:['in','out','both'][emSeriesMode.selection.index],duration:Number(emSpecialDuration.text.replace(',','.'))});},false,true);
- button(g,'series_remove','Remover sequência','reset',16,416,w-32,32,emRemoveTextSequences);}
+ if(series){button(g,'series_apply','Aplicar sequência','text',16,366,w-32,38,function(){emTextSequence({unit:emSeriesUnit.selection.index?'words':'characters',preset:emTypeStyles[emSeriesPreset.selection.index].preset,mode:['in','out','both'][emSeriesMode.selection.index],duration:Number(emSpecialDuration.text.replace(',','.'))});},false,true);
+ button(g,'series_remove','Remover sequências','reset',16,416,w-32,32,emRemoveTextSequences);}
  else{label(g,'No corte: selecione os dois clipes.',16,356,11,palette.muted,false,w-32);button(g,'transition_apply','Criar transição','arrow',16,396,w-32,38,function(){var hex=String(emTransitionColor.text).replace('#','');if(!/^[0-9a-f]{6}$/i.test(hex)){say('Use seis dígitos na cor HEX.');return;}emCreateTransition({kind:['wipe','flash','dip'][emTransitionKind.selection.index],direction:['left','right','up','down'][emTransitionDir.selection.index],at:emTransitionAt.selection.index?'cursor':'cut',duration:Number(emSpecialDuration.text.replace(',','.')),color:[parseInt(hex.slice(0,2),16)/255,parseInt(hex.slice(2,4),16)/255,parseInt(hex.slice(4,6),16)/255]});},false,true);}
 }

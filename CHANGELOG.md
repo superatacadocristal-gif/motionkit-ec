@@ -1,3 +1,11 @@
+## EdyMotion 1.3.0-beta
+
+- Prévia automática sob o ponteiro, separada da seleção e da aplicação. A grade continua visível e o botão Aplicar mostra qual preset está selecionado.
+- Botões arredondados e símbolos por movimento nos temas claro e escuro.
+- 18 novas famílias de entrada e saída e oito destaques para objetos e texto inteiro.
+- 16 estilos por letra ou palavra na grade de Textos, com 13 inéditos e três integrados de Texto em série.
+- 2.503 verificações no EffectCraft 0.27.0 para Windows.
+
 ## EdyMotion 1.2.0-beta
 
 - Painel compacto com ícones e rótulos centralizados, dicas ao passar o mouse e descrições em Mais.

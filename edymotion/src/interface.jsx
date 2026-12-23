@@ -37,8 +37,8 @@ function emCenter(g,text,x,y,w,h,size,color,bold){
   var t=emFit(g,text,size,bold,w-4);
   label(g,t,Math.round(x+(w-emWidth(g,t,size,bold))/2),Math.round(y+(h-size*1.24)/2),size,color,bold);
 }
-function emScheduleFrame(){
-  if(emMotionTask!==null||!emMotionOn||typeof emTaskCode!=='string')return;
+function emScheduleFrame(preview){
+  if(emMotionTask!==null||(!emMotionOn&&!preview)||typeof emTaskCode!=='string')return;
   emMotionTask=app.scheduleTask(emTaskCode,26,true);
 }
 function emSlideTo(key,index){
@@ -61,8 +61,8 @@ function emPoint(e){
 }
 function emSetHover(r){
   var id=r?r.id:'',tip=r?r.tip:'';
-  if(id===hover&&tip===emHoverTip)return;
-  emHoverOld=hover;hover=id;emHoverStart=Date.now();emHoverTip=tip;canvas.helpTip=tip;dirty=true;
+  if(id===hover&&tip===emHoverTip&&(!r||!r.preset||emDemo))return;
+  emWatch(r);emHoverOld=hover===id?'':hover;hover=id;emHoverStart=Date.now();emHoverTip=tip;canvas.helpTip=tip;dirty=true;
   emScheduleFrame();
 }
 function emHandleClick(e){
@@ -86,7 +86,17 @@ function button(g,id,text,ico,x,y,w,h,fn,selected,primary){
   var amt=emHover(id),fill=primary?palette.accent:selected?palette.tint:palette.card;
   var shade=primary?(themeKey==='dark'?[.09,.055,.025,1]:[1,1,1,1]):selected?palette.accent:palette.text;
   fill=emMix(fill,primary?palette.text:palette.accent,amt*(primary ? .09 : .065));
-  box(g,x,y,w,h,Math.min(9,h*.27),fill,primary?null:emMix(selected?palette.accent:palette.edge,palette.accent,amt*.78));
+  var radius=Math.min(w,h)/2;
+  if(primary){
+    box(g,x,y,w,h,radius,emMix(fill,palette.bg,.28));
+    box(g,x+1,y+1,w-2,h-3,radius-1.5,fill,emMix(fill,[1,1,1,1],.24));
+  }else box(g,x,y,w,h,radius,fill,emMix(selected?palette.accent:palette.edge,palette.accent,amt*.78));
+  if(id==='apply'&&text){
+    var d=h-10;box(g,x+w-h+5,y+5,d,d,d/2,emMix(fill,shade,.86));
+    icon(g,ico,x+w-h/2-8,y+h/2-8,16,fill);
+    emCenter(g,text,x+10,y-1,w-h-14,h,13,shade,true);
+    hit(id,x,y,w,h,fn,text+' na seleção');return;
+  }
   var size=primary?13:h<29?11:12,weight=!!primary,gap=7,side=h<30?16:17;
   var raw=text||'',iw=ico?side+(raw?gap:0):0;
   if(raw&&iw&&emWidth(g,raw,size,weight)+iw>w-14){ico=null;iw=0;}
@@ -98,7 +108,7 @@ function button(g,id,text,ico,x,y,w,h,fn,selected,primary){
 }
 function emTabs(g,group,options,index,x,y,w,h,onSelect,underline){
   var sw=w/options.length,pos=emSlideTo(group,index);
-  if(!underline){box(g,x,y,w,h,10,palette.card);box(g,x+3+sw*pos,y+3,sw-6,h-6,7,palette.tint);}
+  if(!underline){box(g,x,y,w,h,h/2,palette.card);box(g,x+3+sw*pos,y+3,sw-6,h-6,(h-6)/2,palette.tint,palette.accent);}
   else{path(g,[[x,y+h-1],[x+w,y+h-1]],palette.edge,1);box(g,x+sw*pos+7,y+h-2,sw-14,2,1,palette.accent);}
   for(var i=0;i<options.length;i++)(function(n){
     var id=options[n][0],name=options[n][1],hot=emHover(id),size=underline?(w<270?10.5:11.5):12;
@@ -137,9 +147,12 @@ function emNav(g,w,h){
 var emNames={'Classico':'Clássico','Rapido':'Rápido','Elastico':'Elástico','Giratorio':'Giratório','Torcao curta':'Torção curta','Giro elastico':'Giro elástico','Balancar':'Balançar'};
 function emDisplayName(s){return emNames[s]||s;}
 function emPresetName(p){
+  if(p.style&&p.name==='Espiral')return 'Giro de letras';
+  if(p.style&&p.name==='Pêndulo')return 'Balanço';
   return p.category==='Bounce'&&p.name==='Diagonal'?'Salto diagonal':emDisplayName(p.name);
 }
 function emPresetTip(p,st){
+  if(p.style)return (p.style.unit==='words'?'Por palavra · ':'Por letra · ')+p.desc;
   if(p.directional)return (p.category==='Bounce'?'Salta':'Desliza')+' na direção da seta escolhida.';
   var desc=st.section===1&&p.exitDesc?p.exitDesc:p.desc;
   if(st.section===2)desc='Entrada no início e saída no fim da camada.';
@@ -151,7 +164,7 @@ function emHeader(g,w){
   label(g,'EdyMotion',57,8,19,palette.text,true);
   label(g,'by Edy Bastos — 11/2026',58,31,9,palette.muted);
   if(emPage===0&&!countMode){
-    var st=current(),p=mkPresets[st.visible[st.selected]];
+    var st=current(),p=emCatalog[st.visible[st.selected]];
     button(g,'favorite','','star',w-85,12,32,32,emToggleFavorite,p&&emFavorites.indexOf(emPresetKey(p))>=0);
     button(g,'save_recipe','','save',w-47,12,32,32,emSaveRecipe);
   }else if(emPage===4&&emTool)button(g,'tools_back','','left',w-48,12,32,32,function(){emNavigate(4);});

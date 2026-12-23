@@ -49,7 +49,7 @@
     for(var m=0;m<2;m++){
       click(m?'texts':'objects');
       for(var s=0;s<4;s++){click('section_'+s);inspect((m?'Texto ':'Objeto ')+s,presets,'apply');}
-      click('section_0');click('preset_1');inspect('Direções',presets,'direction_3');
+      click('section_0');search.text='deslizar';fillList(current());draw();click('preset_0');inspect('Direções',presets,'direction_3');search.text='';fillList(current());draw();
     }
     click('counter');inspect('Contador',counter,'apply_counter');
     click('page_1');inspect('Editar',[emEditDuration],'retime');

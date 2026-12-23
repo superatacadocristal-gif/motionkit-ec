@@ -1,10 +1,10 @@
-## EdyMotion 1.2.0-beta para EffectCraft
+## EdyMotion 1.3.0-beta para EffectCraft
 
-Explore presets, veja uma prévia e aplique na camada selecionada. A aba **Mais** reúne sete ferramentas com uma descrição curta de cada função. O painel acompanha o tema do programa e pode ser instalado junto com o EdyTools.
+Passe o mouse sobre os presets para ver a prévia sem sair da grade. Clique no que preferir e confirme em **Aplicar**. São 51 opções para objetos e texto inteiro e mais 16 para letras ou palavras. O painel acompanha o tema do EffectCraft e pode ser instalado junto com o EdyTools.
 
-[Guia e código](./edymotion/README.md) · [Instalador Windows](./downloads/EdyMotion-1.2.0-beta-Windows.zip) · [Script](./edymotion/EdyMotion.jsx)
+[Guia e código](./edymotion/README.md) · [Instalador Windows](./downloads/EdyMotion-1.3.0-beta-Windows.zip) · [Script](./edymotion/EdyMotion.jsx)
 
-<img src="./edymotion/images/animar.png" alt="Animar no tema escuro" width="260"> <img src="./edymotion/images/mais.png" alt="Menu Mais" width="260"> <img src="./edymotion/images/claro.png" alt="Animar no tema claro" width="260">
+<img src="./edymotion/images/animar.png" alt="Animar no tema escuro" width="260"> <img src="./edymotion/images/texto.png" alt="Prévia de Estalo por palavra" width="260"> <img src="./edymotion/images/claro.png" alt="Animar no tema claro" width="260">
 
 ## EdyTools 2.3.0-beta
 
