@@ -1,8 +1,10 @@
-## EdyMotion 1.1.0-beta — novo painel independente
+## EdyMotion 1.2.0-beta para EffectCraft
 
-Para EffectCraft. Mantém o EdyTools instalado. Biblioteca de animações, edição de aplicações, modelos originais, mídia pessoal e ações de keyframes.
+Explore presets, veja uma prévia e aplique na camada selecionada. A aba **Mais** reúne sete ferramentas com uma descrição curta de cada função. O painel acompanha o tema do programa e pode ser instalado junto com o EdyTools.
 
-[Guia e código](./edymotion/README.md) · [Instalador Windows](./downloads/EdyMotion-1.1.0-beta-Windows.zip) · [Script](./edymotion/EdyMotion.jsx)
+[Guia e código](./edymotion/README.md) · [Instalador Windows](./downloads/EdyMotion-1.2.0-beta-Windows.zip) · [Script](./edymotion/EdyMotion.jsx)
+
+<img src="./edymotion/images/animar.png" alt="Animar no tema escuro" width="260"> <img src="./edymotion/images/mais.png" alt="Menu Mais" width="260"> <img src="./edymotion/images/claro.png" alt="Animar no tema claro" width="260">
 
 ## EdyTools 2.3.0-beta
 

@@ -1,3 +1,10 @@
+## EdyMotion 1.2.0-beta
+
+- Painel compacto com ícones e rótulos centralizados, dicas ao passar o mouse e descrições em Mais.
+- Indicadores de aba com transição suave. A opção de reduzir o movimento mantém as prévias disponíveis.
+- Prévia sob demanda na área da grade. Mudar de página seleciona um preset visível, e favoritar mantém a seleção fora do filtro de favoritos.
+- 174 verificações novas de interface no EffectCraft 0.27.0 para Windows.
+
 ## EdyMotion 1.1.0-beta
 
 - Texto em série por letras/palavras com fade, subida e máquina de escrever, entrada/saída/ambos.
